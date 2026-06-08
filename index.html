@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toko Raafid - Belanja Hemat & Aman</title>
+  
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Internal CSS (Gabungan dari style.css) -->
+  <style>
+    /* --- Gradients & Backgrounds --- */
+    .header-bg {
+      background: linear-gradient(135deg, #ee4d2d 0%, #ff6633 100%);
+    }
+
+    .banner-bg {
+      background: linear-gradient(135deg, #ff6b35 0%, #ee4d2d 50%, #d73b1f 100%);
+    }
+
+    .benefits-bg {
+      background-color: #fff5f0;
+    }
+
+    .footer-bg {
+      background-color: #333;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #ee4d2d 0%, #ff6633 100%);
+    }
+
+    .chat-btn {
+      background-color: #ee4d2d;
+    }
+    .chat-btn:hover {
+      background-color: #d73b1f;
+    }
+
+    /* --- Custom Scrollbar --- */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+
+    /* --- Product Card Animation --- */
+    .product-card {
+      transition: all 0.3s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
+    /* --- Toast Animation --- */
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    .toast-show {
+      animation: slideIn 0.3s forwards;
+    }
+    .toast-hide {
+      animation: fadeOut 0.3s forwards;
+    }
+    
+    /* --- General Utility --- */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+  </style>
+</head>
+<body class="h-full bg-gray-50">
+  <div id="app" class="h-full overflow-auto pb-20">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 shadow-lg header-bg">
+      <div class="max-w-6xl mx-auto px-4 py-3">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between mb-2 text-white text-sm hidden md:flex">
+          <div class="flex gap-4">
+            <span>📱 Download App</span>
+            <span>🎁 Gratis Ongkir</span>
+          </div>
+          <div class="flex gap-4">
+            <span>📞 Bantuan</span>
+            <span>👤 Akun Saya</span>
+          </div>
+        </div>
+        <!-- Main Header -->
+        <div class="flex items-center gap-4">
+          <h1 class="text-xl md:text-2xl font-extrabold text-white whitespace-nowrap">🛒 Toko Raafid</h1>
+          <!-- Search Bar -->
+          <div class="flex-1 relative max-w-lg">
+            <input type="text" id="search-input" placeholder="Cari produk di Toko Raafid..." class="w-full px-4 py-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-300 text-sm">
+            <button onclick="handleSearch()" class="absolute right-1 top-1/2 -translate-y-1/2 bg-orange-600 hover:bg-orange-700 text-white px-3 py-1 rounded-md transition text-sm">🔍</button>
+          </div>
+          <!-- Cart -->
+          <div class="relative cursor-pointer group" onclick="toggleCart()">
+            <span class="text-2xl md:text-3xl transition transform group-hover:scale-110">🛒</span>
+            <span id="cart-count" class="absolute -top-1 -right-1 bg-yellow-400 text-orange-700 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-sm">0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner Promo -->
+    <section class="relative overflow-hidden banner-bg">
+      <div class="max-w-6xl mx-auto px-4 py-6 md:py-8">
+        <div class="flex items-center justify-between">
+          <div class="text-white">
+            <p class="text-xs md:text-sm mb-1 opacity-90">⚡ FLASH SALE HARI INI</p>
+            <h2 class="text-2xl md:text-4xl font-extrabold mb-2">DISKON HINGGA 70%!</h2>
+            <p class="text-sm md:text-lg opacity-90">Belanja Hemat, Kualitas Terjamin</p>
+            <div class="flex gap-2 mt-4">
+              <div class="bg-white/20 backdrop-blur px-3 py-2 rounded-lg text-center min-w-[60px] border border-white/30">
+                <span class="text-xl md:text-2xl font-bold block" id="hours">00</span>
+                <p class="text-[10px] uppercase">Jam</p>
+              </div>
+              <div class="bg-white/20 backdrop-blur px-3 py-2 rounded-lg text-center min-w-[60px] border border-white/30">
+                <span class="text-xl md:text-2xl font-bold block" id="minutes">00</span>
+                <p class="text-[10px] uppercase">Menit</p>
+              </div>
+              <div class="bg-white/20 backdrop-blur px-3 py-2 rounded-lg text-center min-w-[60px] border border-white/30">
+                <span class="text-xl md:text-2xl font-bold block" id="seconds">00</span>
+                <p class="text-[10px] uppercase">Detik</p>
+              </div>
+            </div>
+          </div>
+          <div class="hidden md:block text-8xl animate-bounce drop-shadow-xl">🎉</div>
+        </div>
+      </div>
+      <!-- Decorative shapes -->
+      <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+      <div class="absolute -top-10 -right-10 w-60 h-60 bg-white/10 rounded-full blur-2xl"></div>
+    </section>
+
+    <!-- Categories -->
+    <section class="max-w-6xl mx-auto px-4 py-6">
+      <h3 class="text-lg font-bold text-gray-800 mb-4">📂 Kategori Pilihan</h3>
+      <div class="grid grid-cols-4 md:grid-cols-8 gap-3">
+        <div class="category-item bg-white rounded-xl p-3 text-center shadow-sm cursor-pointer border border-gray-100 hover:border-orange-300 transition hover:shadow-md" onclick="filterCategory('all')">
+          <span class="text-3xl">🔥</span>
+          <p class="text-xs mt-1 text-gray-600 font-medium">Semua</p>
+        </div>
+        <div class="category-item bg-white rounded-xl p-3 text-center shadow-sm cursor-pointer border border-gray-100 hover:border-orange-300 transition hover:shadow-md" onclick="filterCategory('Fashion')">
+          <span class="text-3xl">👕</span>
+          <p class="text-xs mt-1 text-gray-600 font-medium">Fashion</p>
+        </div>
+        <div class="category-item bg-white rounded-xl p-3 text-center shadow-sm cursor-pointer border border-gray-100 hover:border-orange-300 transition hover:shadow-md" onclick="filterCategory('Elektronik')">
+          <span class="text-3xl">📱</span>
+          <p class="text-xs mt-1 text-gray-600 font-medium">Elektronik</p>
+        </div>
+        <div class="category-item bg-white rounded-xl p-3 text-center shadow-sm cursor-pointer border border-gray-100 hover:border-orange-300 transition hover:shadow-md" onclick="filterCategory('Rumah')">
+          <span class="text-3xl">🏠</span>
+          <p class="text-xs mt-1 text-gray-600 font-medium">Rumah</p>
+        </div>
+        <div class="category-item bg-white rounded-xl p-3 text-center shadow-sm cursor-pointer border border-gray-100 hover:border-orange-300 transition hover:shadow-md" onclick="filterCategory('Kecantikan')">
+          <span class="text-3xl">💄</span>
+          <p class="text-xs mt-1 text-gray-600 font-medium">Kecantikan</p>
+        </div>
+        <div class="category-item bg-white rounded-xl p-3 text-center shadow-sm cursor-pointer border border-gray-100 hover:border-orange-300 transition hover:shadow-md" onclick="filterCategory('Gaming')">
+          <span class="text-3xl">🎮</span>
+          <p class="text-xs mt-1 text-gray-600 font-medium">Gaming</p>
+        </div>
+        <div class="category-item bg-white rounded-xl p-3 text-center shadow-sm cursor-pointer border border-gray-100 hover:border-orange-300 transition hover:shadow-md" onclick="filterCategory('Olahraga')">
+          <span class="text-3xl">⚽</span>
+          <p class="text-xs mt-1 text-gray-600 font-medium">Olahraga</p>
+        </div>
+        <div class="category-item bg-white rounded-xl p-3 text-center shadow-sm cursor-pointer border border-gray-100 hover:border-orange-300 transition hover:shadow-md" onclick="filterCategory('Buku')">
+          <span class="text-3xl">📚</span>
+          <p class="text-xs mt-1 text-gray-600 font-medium">Buku</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Section Title (Dynamic) -->
+    <section class="max-w-6xl mx-auto px-4 py-2">
+      <div class="flex items-center justify-between mb-4 border-l-4 border-orange-500 pl-3">
+        <h3 id="product-section-title" class="text-lg font-bold text-gray-800">🛍️ Semua Produk</h3>
+        <span id="product-count" class="text-xs bg-gray-200 text-gray-600 px-2 py-1 rounded-full">0 Produk</span>
+      </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="max-w-6xl mx-auto px-4 pb-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3" id="product-grid">
+        <!-- JS renders items here -->
+      </div>
+      
+      <!-- Empty State (Hidden by default) -->
+      <div id="empty-state" class="hidden text-center py-10">
+        <p class="text-6xl mb-4">📦</p>
+        <p class="text-gray-500">Produk tidak ditemukan.</p>
+      </div>
+    </section>
+
+    <!-- Benefits -->
+    <section class="benefits-bg py-6">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="flex items-center gap-3 bg-white rounded-lg p-4 shadow-sm border border-orange-100">
+            <span class="text-3xl">🚚</span>
+            <div>
+              <p class="font-bold text-gray-800">Gratis Ongkir</p>
+              <p class="text-xs text-gray-500">Min. belanja Rp50rb</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 bg-white rounded-lg p-4 shadow-sm border border-orange-100">
+            <span class="text-3xl">✅</span>
+            <div>
+              <p class="font-bold text-gray-800">100% Original</p>
+              <p class="text-xs text-gray-500">Produk asli bergaransi</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 bg-white rounded-lg p-4 shadow-sm border border-orange-100">
+            <span class="text-3xl">🔄</span>
+            <div>
+              <p class="font-bold text-gray-800">Mudah Retur</p>
+              <p class="text-xs text-gray-500">7 hari pengembalian</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 bg-white rounded-lg p-4 shadow-sm border border-orange-100">
+            <span class="text-3xl">💳</span>
+            <div>
+              <p class="font-bold text-gray-800">Bayar Aman</p>
+              <p class="text-xs text-gray-500">Berbagai metode</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-bg text-white py-8 mt-8">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
+          <div>
+            <h4 class="font-bold mb-3">🛒 Toko Raafid</h4>
+            <p class="text-sm text-gray-400">Toko online terpercaya dengan produk berkualitas dan harga terjangkau.</p>
+          </div>
+          <div>
+            <h4 class="font-bold mb-3">Layanan</h4>
+            <ul class="text-sm text-gray-400 space-y-2">
+              <li class="hover:text-orange-400 cursor-pointer">Cara Belanja</li>
+              <li class="hover:text-orange-400 cursor-pointer">Pengiriman</li>
+              <li class="hover:text-orange-400 cursor-pointer">Pengembalian</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold mb-3">Tentang Kami</h4>
+            <ul class="text-sm text-gray-400 space-y-2">
+              <li class="hover:text-orange-400 cursor-pointer">Tentang Toko</li>
+              <li class="hover:text-orange-400 cursor-pointer">Karir</li>
+              <li class="hover:text-orange-400 cursor-pointer">Kontak</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold mb-3">Ikuti Kami</h4>
+            <div class="flex gap-3 text-2xl">
+              <span class="cursor-pointer hover:scale-110 transition">📘</span>
+              <span class="cursor-pointer hover:scale-110 transition">📸</span>
+              <span class="cursor-pointer hover:scale-110 transition">🐦</span>
+              <span class="cursor-pointer hover:scale-110 transition">📺</span>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-gray-700 pt-4 text-center text-sm text-gray-500">
+          <p>© 2024 Toko Raafid. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating Chat Button -->
+    <button onclick="toggleChat()" class="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-xl flex items-center justify-center text-2xl z-50 text-white chat-btn hover:scale-110 transition">
+      💬
+    </button>
+
+    <!-- Chat Modal -->
+    <div id="chat-modal" class="fixed bottom-24 right-6 w-80 bg-white rounded-2xl shadow-2xl hidden z-50 overflow-hidden border border-gray-200 flex flex-col">
+      <div class="p-4 chat-header">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-xl shadow-sm">
+              🛒
+            </div>
+            <div class="text-white">
+              <p class="font-bold text-sm">CS Toko Raafid</p>
+              <p class="text-[10px] opacity-90 flex items-center gap-1"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> Online</p>
+            </div>
+          </div>
+          <button onclick="toggleChat()" class="text-white hover:bg-white/20 p-1 rounded-full transition">✕</button>
+        </div>
+      </div>
+      <div id="chat-body" class="p-4 h-64 overflow-y-auto bg-gray-50 flex flex-col gap-2 custom-scroll">
+        <div class="bg-white rounded-lg p-3 shadow-sm border border-gray-100 max-w-[85%] self-start text-sm text-gray-700">
+          <p>Halo! 👋 Ada yang bisa kami bantu hari ini?</p>
+        </div>
+      </div>
+      <div class="p-3 border-t bg-white">
+        <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+          <input type="text" id="chat-input" placeholder="Ketik pesan..." class="flex-1 px-3 py-2 border border-gray-300 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+          <button type="submit" class="w-10 h-10 rounded-full flex items-center justify-center text-white hover:opacity-90 transition chat-btn">➤</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Cart Sidebar (Off-canvas) -->
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/50 z-50 hidden transition-opacity opacity-0"></div>
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full md:w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-[60] flex flex-col">
+      <div class="p-4 border-b flex items-center justify-between bg-gray-50">
+        <h2 class="font-bold text-lg text-gray-800 flex items-center gap-2">🛒 Keranjang Belanja</h2>
+        <button onclick="toggleCart()" class="p-2 hover:bg-gray-200 rounded-full text-gray-600">✕</button>
+      </div>
+      
+      <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scroll">
+        <!-- Cart items injected here -->
+        <div class="flex flex-col items-center justify-center h-full text-gray-400">
+          <span class="text-6xl mb-4 opacity-50">🛒</span>
+          <p class="text-sm">Keranjang Anda kosong</p>
+        </div>
+      </div>
+
+      <div class="p-4 border-t bg-gray-50">
+        <div class="flex justify-between mb-3 font-bold text-gray-800">
+          <span>Total:</span>
+          <span id="cart-total">Rp 0</span>
+        </div>
+        <button onclick="checkout()" class="w-full bg-orange-600 hover:bg-orange-700 text-white py-3 rounded-lg font-bold transition shadow-md">Checkout Sekarang</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-24 right-4 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-xl transform translate-x-full transition-transform duration-300 z-50 flex items-center gap-3">
+      <span id="toast-icon">✅</span>
+      <span id="toast-message">Berhasil</span>
+    </div>
+
+  </div>
+
+  <!-- Internal JS (Gabungan dari script.js) -->
+  <script>
+    // --- DATA PRODUK (DIUPDATE MENJADI 12 ITEM) ---
+    const products = [
+      { id: 1, name: "Kemeja Flannel Premium", price: 129000, category: "Fashion", rating: 4.8, sold: 120, image: "kemeja flannel.jpg" },
+      { id: 2, name: "Headphone Bluetooth Pro", price: 350000, category: "Elektronik", rating: 4.9, sold: 85, image: "headset.jpg" },
+      { id: 3, name: "Lampu Meja LED Minimalis", price: 75000, category: "Rumah", rating: 4.6, sold: 340, image: "https://picsum.photos/seed/headphone/300/300" },
+      { id: 4, name: "Serum Wajah Vitamin C", price: 95000, category: "Kecantikan", rating: 4.7, sold: 210, image: "serum vitamin c.jpg" },
+      { id: 5, name: "Mechanical Keyboard RGB", price: 550000, category: "Gaming", rating: 4.9, sold: 45, image: "keyboard.jpg" },
+      { id: 6, name: "Matras Yoga Anti-Slip", price: 85000, category: "Olahraga", rating: 4.5, sold: 180, image: "https://picsum.photos/seed/yoga/300/300" },
+      { id: 7, name: "Novel Best Seller 2024", price: 99000, category: "Buku", rating: 4.8, sold: 500, image: "https://picsum.photos/seed/book/300/300" },
+      { id: 8, name: "smartwatch ", price: 899000, category: "Elektronik", rating: 4.8, sold: 67, image: "https://picsum.photos/seed/headphone/300/300" },
+      { id: 9, name: "Sepatu Lari Air Mesh", price: 299000, category: "Olahraga", rating: 4.6, sold: 120, image: "sepatu.jpg" },
+      { id: 10, name: "Tas Ransel Laptop", price: 185000, category: "Fashion", rating: 4.7, sold: 95, image: "https://picsum.photos/seed/bag/300/300" },
+      { id: 11, name: "Gaming Mouse Wireless", price: 150000, category: "Gaming", rating: 4.7, sold: 200, image: "https://picsum.photos/seed/mouse/300/300" },
+      { id: 12, name: "Blender Portable Mini", price: 250000, category: "Rumah", rating: 4.5, sold: 88, image: "https://picsum.photos/seed/blender/300/300" }
+    ];
+
+    // --- STATE MANAGEMENT ---
+    let cart = [];
+    let currentFilter = 'all';
+
+    // --- UTILITIES ---
+    const formatRupiah = (number) => {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+    };
+
+    const showToast = (message, type = 'success') => {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      const toastIcon = document.getElementById('toast-icon');
+
+      toastMsg.innerText = message;
+      toastIcon.innerText = type === 'success' ? '✅' : '🗑️';
+      
+      toast.classList.remove('translate-x-full');
+      toast.classList.add('toast-show');
+
+      setTimeout(() => {
+        toast.classList.remove('toast-show');
+        toast.classList.add('translate-x-full');
+      }, 3000);
+    };
+
+    // --- RENDER PRODUK ---
+    function renderProducts(filter = 'all', searchQuery = '') {
+      const grid = document.getElementById('product-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countLabel = document.getElementById('product-count');
+      const title = document.getElementById('product-section-title');
+
+      grid.innerHTML = '';
+      
+      let filtered = products;
+
+      // Filter by Category
+      if (filter !== 'all') {
+        filtered = filtered.filter(p => p.category === filter);
+        title.innerText = `📂 ${filter}`;
+      } else {
+        title.innerText = `🛍️ Semua Produk`;
+      }
+
+      // Filter by Search
+      if (searchQuery) {
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()));
+        title.innerText = `🔍 Hasil Pencarian: "${searchQuery}"`;
+      }
+
+      countLabel.innerText = `${filtered.length} Produk`;
+
+      if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+      } else {
+        grid.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+        
+        filtered.forEach(product => {
+          const card = document.createElement('div');
+          card.className = 'product-card bg-white rounded-xl border border-gray-100 overflow-hidden flex flex-col relative';
+          card.innerHTML = `
+            <div class="relative w-full aspect-square bg-gray-100 group">
+              <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover">
+              <button onclick="addToCart(${product.id})" class="absolute bottom-3 right-3 bg-orange-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition transform translate-y-2 group-hover:translate-y-0 hover:bg-orange-700">+</button>
+            </div>
+            <div class="p-3 flex flex-col flex-1">
+              <h3 class="text-sm font-medium text-gray-800 line-clamp-2 mb-1">${product.name}</h3>
+              <div class="mt-auto">
+                <p class="text-sm font-bold text-orange-600">${formatRupiah(product.price)}</p>
+                <div class="flex items-center justify-between mt-1 text-xs text-gray-500">
+                  <div class="flex items-center text-yellow-400">
+                    <span>★</span> <span class="text-gray-600 ml-1">${product.rating}</span>
+                  </div>
+                  <span>${product.sold} Terjual</span>
+                </div>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function filterCategory(category) {
+      currentFilter = category;
+      renderProducts(category);
+      // Scroll to product section
+      document.getElementById('product-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handleSearch() {
+      const query = document.getElementById('search-input').value;
+      renderProducts('all', query);
+    }
+
+    // --- CART SYSTEM ---
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      const existingItem = cart.find(item => item.id === productId);
+
+      if (existingItem) {
+        existingItem.qty++;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+
+      updateCartUI();
+      showToast(`${product.name} masuk keranjang!`);
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      updateCartUI();
+    }
+
+    function updateQty(productId, change) {
+      const item = cart.find(i => i.id === productId);
+      if (item) {
+        item.qty += change;
+        if (item.qty <= 0) {
+          removeFromCart(productId);
+        } else {
+          updateCartUI();
+        }
+      }
+    }
+
+    function updateCartUI() {
+      const cartCount = document.getElementById('cart-count');
+      const cartItemsContainer = document.getElementById('cart-items');
+      const cartTotal = document.getElementById('cart-total');
+
+      // Update Badge
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      cartCount.innerText = totalQty;
+
+      // Update Sidebar List
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = `
+          <div class="flex flex-col items-center justify-center h-full text-gray-400">
+            <span class="text-6xl mb-4 opacity-50">🛒</span>
+            <p class="text-sm">Keranjang Anda kosong</p>
+          </div>
+        `;
+      } else {
+        cartItemsContainer.innerHTML = cart.map(item => `
+          <div class="flex gap-3 items-center bg-gray-50 p-2 rounded-lg border border-gray-100">
+            <img src="${item.image}" class="w-16 h-16 object-cover rounded bg-gray-200">
+            <div class="flex-1">
+              <h4 class="text-xs font-bold text-gray-800 line-clamp-1">${item.name}</h4>
+              <p class="text-xs text-orange-600 font-bold">${formatRupiah(item.price)}</p>
+              <div class="flex items-center gap-2 mt-1">
+                <button onclick="updateQty(${item.id}, -1)" class="w-5 h-5 bg-white border rounded text-xs flex items-center justify-center hover:bg-gray-100">-</button>
+                <span class="text-xs font-medium">${item.qty}</span>
+                <button onclick="updateQty(${item.id}, 1)" class="w-5 h-5 bg-white border rounded text-xs flex items-center justify-center hover:bg-gray-100">+</button>
+              </div>
+            </div>
+            <button onclick="removeFromCart(${item.id})" class="text-gray-400 hover:text-red-500 p-1">🗑️</button>
+          </div>
+        `).join('');
+      }
+
+      // Update Total
+      const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+      cartTotal.innerText = formatRupiah(total);
+    }
+
+    function toggleCart() {
+      const sidebar = document.getElementById('cart-sidebar');
+      const overlay = document.getElementById('cart-overlay');
+      
+      if (sidebar.classList.contains('translate-x-full')) {
+        // Open
+        sidebar.classList.remove('translate-x-full');
+        overlay.classList.remove('hidden');
+        setTimeout(() => overlay.classList.remove('opacity-0'), 10); // Fade in
+      } else {
+        // Close
+        sidebar.classList.add('translate-x-full');
+        overlay.classList.add('opacity-0');
+        setTimeout(() => overlay.classList.add('hidden'), 300); // Wait for transition
+      }
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        showToast('Keranjang kosong!', 'error');
+        return;
+      }
+      alert(`Terima kasih! Total pembayaran: ${document.getElementById('cart-total').innerText}\nIni adalah demo checkout.`);
+      cart = [];
+      updateCartUI();
+      toggleCart();
+    }
+
+    // --- CHAT SYSTEM ---
+    function toggleChat() {
+      const modal = document.getElementById('chat-modal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        document.getElementById('chat-input').focus();
+      }
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const message = input.value.trim();
+      const chatBody = document.getElementById('chat-body');
+
+      if (message) {
+        // Add User Message
+        const userDiv = document.createElement('div');
+        userDiv.className = 'bg-orange-500 text-white rounded-lg p-3 shadow-sm max-w-[85%] self-end text-sm';
+        userDiv.innerText = message;
+        chatBody.appendChild(userDiv);
+        
+        input.value = '';
+        chatBody.scrollTop = chatBody.scrollHeight;
+
+        // Simulate Bot Response
+        setTimeout(() => {
+          const botDiv = document.createElement('div');
+          botDiv.className = 'bg-white rounded-lg p-3 shadow-sm border border-gray-100 max-w-[85%] self-start text-sm text-gray-700';
+          
+          // Simple Bot Logic
+          if (message.toLowerCase().includes('halo')) {
+            botDiv.innerText = "Halo kak! Selamat datang di Toko Raafid. Ada yang bisa kami bantu?";
+          } else if (message.toLowerCase().includes('ongkir')) {
+            botDiv.innerText = "Untuk ongkir, kami gratiskan jika belanja minimal Rp50rb ya kak! 🚚";
+          } else if (message.toLowerCase().includes('resi')) {
+            botDiv.innerText = "Untuk cek resi, silakan masukkan nomor pesanan di menu Akun Saya.";
+          } else {
+            botDiv.innerText = "Mohon maaf, CS sedang sibuk. Silakan tinggalkan pesan, kami akan segera membalas.";
+          }
+          
+          chatBody.appendChild(botDiv);
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }, 1000);
+      }
+    }
+
+    // --- TIMER COUNTDOWN ---
+    function startTimer() {
+      // Set timer to 8 hours from now
+      let time = 8 * 60 * 60; 
+
+      const hoursEl = document.getElementById('hours');
+      const minutesEl = document.getElementById('minutes');
+      const secondsEl = document.getElementById('seconds');
+
+      setInterval(() => {
+        if (time > 0) {
+          time--;
+          
+          const h = Math.floor(time / 3600);
+          const m = Math.floor((time % 3600) / 60);
+          const s = time % 60;
+
+          hoursEl.innerText = h < 10 ? '0' + h : h;
+          minutesEl.innerText = m < 10 ? '0' + m : m;
+          secondsEl.innerText = s < 10 ? '0' + s : s;
+        }
+      }, 1000);
+    }
+
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      startTimer();
+    });
+  </script>
+</body>
+</html>
